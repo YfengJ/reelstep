@@ -85,14 +85,6 @@
     }
     event.preventDefault()
   })
-  function fit() {
-    document.documentElement.style.setProperty(
-      '--available',
-      Math.max(100, innerHeight - $('top').offsetHeight - $('bottom').offsetHeight - 38) + 'px',
-    )
-  }
-  new ResizeObserver(fit).observe($('bottom'))
-  window.addEventListener('resize', fit)
   for (const [i, f] of steps.entries()) {
     const section = document.createElement('section')
     const h = document.createElement('h2')
@@ -112,5 +104,4 @@
     $('paper').append(section)
   }
   render()
-  fit()
 })()

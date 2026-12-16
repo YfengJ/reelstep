@@ -144,7 +144,10 @@ export class Recording {
     const c = canvas(width, height, true)
     c.imageSmoothingQuality = 'medium'
     for (let i = 0; i < count; i++) {
-      const time = (i * Math.max(0, this.duration - 0.04)) / (count - 1)
+      // Make the first draw wait for a real seek too. Immediately drawing
+      // loadeddata at t=0 can race the decoder and create a spurious black step.
+      const start = Math.min(0.025, this.duration / 3)
+      const time = start + (i * Math.max(0, this.duration - start - 0.04)) / (count - 1)
       await this.seek(time, signal)
       c.drawImage(v, 0, 0, width, height)
       this.samples.push({ time, rgba: c.getImageData(0, 0, width, height).data })

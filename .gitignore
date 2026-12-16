@@ -5,3 +5,4 @@ output/
 *.local
 .env*
 *.log
+.playwright-cli/

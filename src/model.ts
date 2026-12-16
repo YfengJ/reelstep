@@ -22,7 +22,7 @@ export const COLORS = ['#304DFF', '#D73928', '#087D62', '#9437C1', '#171B26']
 export const clamp = (n: number, min = 0, max = 1) => Math.max(min, Math.min(n, max))
 export const pad = (n: number) => String(n).padStart(2, '0')
 export const clock = (n: number) =>
-  pad(Math.floor(n / 60)) + ':' + pad(Math.floor(n % 60)) + '.' + Math.floor((n % 1) * 10)
+  pad(Math.floor(n / 60)) + ':' + pad(Math.floor(n % 60)) + '.' + Math.floor((n % 1) * 10 + 1e-8)
 export function fileName(name: string) {
   return (
     name

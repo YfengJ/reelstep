@@ -12,15 +12,17 @@ body {
   color: #171b26;
 }
 body {
-  min-height: 100vh;
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(150px, 1fr);
+  grid-template-columns: minmax(0, 1fr);
 }
 main {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(150px, 1fr) auto;
 }
 header,
 footer {
@@ -45,6 +47,8 @@ h1 {
   white-space: nowrap;
 }
 #middle {
+  container-type: size;
+  min-height: 150px;
   flex: 1;
   display: grid;
   place-items: center;
@@ -53,7 +57,7 @@ h1 {
   background: radial-gradient(#1112 0.75px, transparent 0.9px) center/15px 15px;
 }
 #stage {
-  width: min(100%, calc(var(--available, 60vh) * var(--ratio)));
+  width: min(100%, calc(100cqh * var(--ratio)));
   position: relative;
   border-radius: 8px;
   box-shadow: 0 4px 24px #1112;
@@ -177,6 +181,10 @@ footer {
   }
 }
 @media print {
+  body {
+    display: block;
+    height: auto;
+  }
   main,
   #print,
   #count {
