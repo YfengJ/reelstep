@@ -28,7 +28,7 @@ import { bake, save, type Format } from './export.ts'
 import { html } from './html.ts'
 import { Brand, I, IconBtn, Modal, useText, type Task } from './ui.tsx'
 import { Stage, Masks } from './stage.tsx'
-import { Picker } from './frame-picker.tsx'
+import { Picker, TracePicker } from './frame-picker.tsx'
 
 type Props = {
   initial: Tour
@@ -343,6 +343,12 @@ export function Editor({ initial, sample, media, zh, toggle, task, exit }: Props
             </button>
           </div>
           <div class="stepTools">
+            {step.trace && step.trace.frames.length > 1 && (
+              <button class="frameBtn" onClick={() => setModal('source')}>
+                <I icon={Film} s={16} />
+                {t('Nearby frames', '附近截图')}
+              </button>
+            )}
             {media && (
               <button class="frameBtn" onClick={() => setModal('source')}>
                 <I icon={Film} s={16} />
@@ -398,7 +404,13 @@ export function Editor({ initial, sample, media, zh, toggle, task, exit }: Props
               <div class="colors">
                 {COLORS.map((color, i) => (
                   <button
-                    aria-label={t('Hotspot color ', '热点颜色 ') + (i + 1)}
+                    aria-label={
+                      t('Hotspot color ', '热点颜色 ') +
+                      t(
+                        ['blue', 'red', 'green', 'purple', 'black'][i],
+                        ['蓝色', '红色', '绿色', '紫色', '黑色'][i],
+                      )
+                    }
                     aria-pressed={tour.color === color}
                     style={{ background: color }}
                     onClick={() => change({ ...tour, color })}
@@ -517,6 +529,22 @@ export function Editor({ initial, sample, media, zh, toggle, task, exit }: Props
             </button>
           </div>
         </Modal>
+      )}
+      {modal === 'source' && step.trace && (
+        <TracePicker
+          trace={step.trace}
+          close={close}
+          task={task}
+          accept={(s, selected) => {
+            patch({
+              ...s,
+              caption: step.caption,
+              spot: step.spot,
+              masks: step.masks,
+              trace: { frames: step.trace!.frames, selected },
+            })
+          }}
+        />
       )}
       {modal === 'source' && media && (
         <Picker

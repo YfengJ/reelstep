@@ -35,7 +35,9 @@
 
 ## 让 Playwright 测试顺手生成文档
 
-把 [reelstep.mjs](https://github.com/YfengJ/reelstep/releases/latest/download/reelstep.mjs) 放在已有测试脚本旁边，用现有的 Playwright 页面就能开始，无需安装额外运行依赖。
+**已有测试记录**可以直接把带截图的单页面 Playwright `trace.zip` 拖进[编辑器](https://yfengj.github.io/reelstep/#zh)。热点根据真实点击坐标放置。截图有时差时，点「附近截图」更换画面。导出只包含选中的重新编码图片，请检查图片里可见的敏感信息。
+
+**需要精确控制截图时机**，把 [reelstep.mjs](https://github.com/YfengJ/reelstep/releases/latest/download/reelstep.mjs) 放在已有测试脚本旁边，用现有的 Playwright 页面就能开始，无需安装额外运行依赖。
 
 ```js
 import { reelstep } from './reelstep.mjs'

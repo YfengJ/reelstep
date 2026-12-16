@@ -4,6 +4,22 @@
 
 The [helper](https://github.com/YfengJ/reelstep/releases/latest/download/reelstep.mjs) is one ES module. It uses Node.js and your existing Playwright page. It captures viewport screenshots and hotspot coordinates, so the completed HTML has no dependency on Playwright, your app or your test environment.
 
+## Start from a trace.zip
+
+Already have a Playwright trace with screenshots enabled? Drop it into the [editor](https://yfengj.github.io/reelstep/). No script changes are needed. To record one from a Playwright Library script, wrap the interactions on a fresh browser context.
+
+```js
+await context.tracing.start({ screenshots: true, snapshots: false })
+// Run your existing single-page interactions here.
+await context.tracing.stop({ path: 'trace.zip' })
+```
+
+Reelstep pairs successful pointer actions with the most recent screencast frames. Fast actions can get ahead of the images. Use **Nearby frames** to pick a different shot without losing the dot or caption. The last available screenshot may appear as a final step. The detector ignores typing and assertions. Captions start blank.
+
+Use a single page, one browser context and up to 60 captured clicks. The archive limit is 64 MiB, with 24 MiB for event data and 48 MiB for selected and nearby images. The importer is tested against Playwright 1.66 traces. The internal trace format can change. Use the helper below if you need exact capture timing.
+
+Only import traces you trust. A trace can contain private metadata and images. The importer does not include source archives, network logs, selectors, input values or DOM snapshots in the exported data. **Anything visible in a screenshot remains visible** unless you redact it. Review every step before sharing.
+
 ## Run a complete example
 
 Save `reelstep.mjs` and the following `demo.mjs` next to each other in a project that has Playwright installed. Run `node demo.mjs` and open `colors.html`.

@@ -10,6 +10,7 @@ import {
   type Tour,
 } from './model.ts'
 import { scenes, type Sample } from './scenes.ts'
+import { TRACE_LIMIT, traceShots } from './trace.ts'
 
 type Progress = (percent: number) => void
 export function canvas(width: number, height: number, read = false) {
@@ -143,10 +144,10 @@ export class Recording {
     const height = clamp(Math.round((width * v.videoHeight) / v.videoWidth), 40, 160)
     const c = canvas(width, height, true)
     c.imageSmoothingQuality = 'medium'
+    // Make the first draw wait for a real seek too. Immediately drawing
+    // loadeddata at t=0 can race the decoder and create a spurious black step.
+    const start = Math.min(0.025, this.duration / 3)
     for (let i = 0; i < count; i++) {
-      // Make the first draw wait for a real seek too. Immediately drawing
-      // loadeddata at t=0 can race the decoder and create a spurious black step.
-      const start = Math.min(0.025, this.duration / 3)
       const time = start + (i * Math.max(0, this.duration - start - 0.04)) / (count - 1)
       await this.seek(time, signal)
       c.drawImage(v, 0, 0, width, height)
@@ -195,6 +196,19 @@ export async function load(
 ): Promise<{ tour: Tour; media?: Recording }> {
   const file = files[0]
   if (!file) throw Error('format')
+  if (files.length === 1 && /\.zip$/i.test(file.name)) {
+    if (file.size > TRACE_LIMIT) throw Error('traceSize')
+    const shots = traceShots(new Uint8Array(await file.arrayBuffer()))
+    // Re-encode only the selected pixels. Don't copy source JPEG metadata,
+    // trace filenames, selector strings, or the original archive to the tour.
+    const frames = await images(
+      shots.map(({ data }) => new File([data], 'step.jpg', { type: 'image/jpeg' })),
+      update,
+      signal,
+    )
+    const steps = frames.map((frame, i) => ({ ...frame, spot: shots[i].spot, trace: shots[i].trace }))
+    return { tour: { steps, title: 'Playwright', color: COLORS[0] } }
+  }
   if (files.length === 1 && /\.html?$/i.test(file.name)) {
     if (file.size > MAX_FILE) throw Error('tooBig')
     const tour = readTour(await file.text())

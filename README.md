@@ -38,7 +38,9 @@ Have a screen recording for your README, pull request, or team wiki? Drop it in.
 
 ## Turn a Playwright test into a demo
 
-Have Playwright already? Add the [standalone helper](https://github.com/YfengJ/reelstep/releases/latest/download/reelstep.mjs) next to your script. It has no additional runtime dependencies. Use your existing Playwright page.
+**Already have a trace?** Drop a single-page `trace.zip` with screenshots into [the editor](https://yfengj.github.io/reelstep/) to place markers at recorded click coordinates. Use **Nearby frames** to correct timing, then add your instructions. Only selected, re-encoded pictures go into the demo. Review them for private information.
+
+**Want precise, repeatable captures?** Add the [standalone helper](https://github.com/YfengJ/reelstep/releases/latest/download/reelstep.mjs) next to your script. It has no additional runtime dependencies. Use your existing Playwright page.
 
 ```js
 import { reelstep } from './reelstep.mjs'

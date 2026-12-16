@@ -10,6 +10,22 @@ import './style.css'
 import './editor.css'
 
 const errors: Record<string, [string, string]> = {
+  invalidTrace: [
+    'Choose a Playwright trace.zip recorded with screenshots enabled.',
+    '请选择开启截图的 Playwright trace.zip 文件。',
+  ],
+  tracePages: [
+    'Use a trace from a single page and browser context so clicks can be matched to frames.',
+    '请选择只包含单页面和单一浏览器上下文的测试记录，以便匹配点击位置。',
+  ],
+  traceClicks: [
+    'No usable clicks. Record a trace with screenshots and at least one successful click.',
+    '没有发现可用的点击。请开启截图，并至少成功点击一次。',
+  ],
+  traceSize: [
+    'Use a shorter trace. Limits are 64 MiB compressed, 24 MiB of events and 48 MiB of selected images.',
+    '请缩短测试记录。压缩包上限 64 MiB，事件记录上限 24 MiB，所选图片上限 48 MiB。',
+  ],
   longVideo: [
     'Use a recording under 10 minutes. Trim the video or import screenshots instead.',
     '视频过长，请截取 10 分钟以内的片段，或使用截图。',
@@ -32,8 +48,8 @@ const errors: Record<string, [string, string]> = {
     '可编辑的 HTML 文件最大为 96 MB，请减少画面或拆分教程。',
   ],
   format: [
-    'Choose one recording, one Reelstep HTML file, or a set of screenshots.',
-    '请选择一段录屏、一个 Reelstep HTML 文件或一组截图。',
+    'Choose a video, screenshots, a Playwright trace.zip or a Reelstep HTML file.',
+    '请选择一段录屏、一组截图、Playwright trace.zip 或 Reelstep HTML 文件。',
   ],
   record: [
     'Screen capture is unavailable. Try sharing a tab in a desktop browser or open a recording.',
@@ -54,6 +70,7 @@ function App() {
   const [busy, setBusy] = useState<{ title: string; p: number; ctrl: AbortController }>()
   const [error, setError] = useState('')
   const [dropping, setDropping] = useState(false)
+  const [traceNote, setTraceNote] = useState(false)
   const [capture, setCapture] = useState<{ stop: () => void; start: number }>()
   const [seconds, setSeconds] = useState(0)
   const picker = useRef<HTMLInputElement>(null)
@@ -75,7 +92,10 @@ function App() {
     task(t('Finding steps…', '正在提取步骤…'), async (progress, signal) => {
       const next = await load(files, progress, signal)
       if (signal.aborted) next.media?.dispose()
-      else setSession(next)
+      else {
+        setSession(next)
+        setTraceNote(/\.zip$/i.test(files[0].name))
+      }
     })
   }
   async function captureScreen() {
@@ -162,7 +182,7 @@ function App() {
         type="file"
         hidden
         multiple
-        accept="video/*,image/png,image/jpeg,image/webp,image/avif,.html,.mov,.webm,.mp4"
+        accept="video/*,image/png,image/jpeg,image/webp,image/avif,.html,.zip,.mov,.webm,.mp4"
         onChange={(e) => {
           const el = e.currentTarget
           start([...el.files!])
@@ -189,6 +209,21 @@ function App() {
         />
       )}
       {dropping && <div class="drop">{t('Drop files to begin', '松开文件开始制作')}</div>}
+      {traceNote && (
+        <Modal name={t('Review the trace', '检查测试截图')} close={() => setTraceNote(false)}>
+          <p>
+            {t(
+              'Dots come from recorded clicks. A screenshot can lag behind the action or show private information. Check each image, redact details and add captions before sharing.',
+              '热点来自测试中的点击坐标。截图可能与点击有时差，也可能包含隐私信息。请逐步检查，遮挡敏感区域并添加说明后再分享。',
+            )}
+          </p>
+          <div class="actions">
+            <button class="primary" onClick={() => setTraceNote(false)}>
+              {t('Review steps', '查看步骤')}
+            </button>
+          </div>
+        </Modal>
+      )}
       {capture && (
         <Modal name={t('Recording screen', '屏幕录制中')} close={capture.stop}>
           <p>

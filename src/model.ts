@@ -7,7 +7,8 @@ export type Frame = {
   caption: string
   spot: Point | null
 }
-export type Step = Frame & { masks: Mask[]; time?: number }
+export type TraceContext = { frames: Uint8Array<ArrayBuffer>[]; selected: number }
+export type Step = Frame & { masks: Mask[]; time?: number; trace?: TraceContext }
 export type Tour = { title: string; steps: Step[]; color: string }
 export type Bundle = {
   version: 1

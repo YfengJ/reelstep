@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { ChevronLeft, ChevronRight } from 'lucide'
-import { clamp, clock, type Step } from './model.ts'
-import type { Recording } from './media.ts'
+import { clamp, clock, type Step, type TraceContext } from './model.ts'
+import { images, type Recording } from './media.ts'
 import { IconBtn, Modal, useText, type Task } from './ui.tsx'
 
 type Props = {
@@ -69,6 +69,71 @@ export function Picker({ media, at, close, accept, task, full }: Props) {
         </button>
         <button class="primary" disabled={full} onClick={() => pick(false)}>
           {t('Insert after', '插入到后面')}
+        </button>
+      </div>
+    </Modal>
+  )
+}
+
+// Trace screenshots are sampled asynchronously. Let authors correct a
+// delayed screencast frame without having to redo its caption or pointer.
+export function TracePicker({
+  trace,
+  close,
+  accept,
+  task,
+}: {
+  trace: TraceContext
+  close: () => void
+  accept: (s: Step, selected: number) => void
+  task: Task
+}) {
+  const t = useText()
+  const [selected, choose] = useState(trace.selected)
+  const [urls, setUrls] = useState<string[]>([])
+  useEffect(() => {
+    const list = trace.frames.map((data) =>
+      URL.createObjectURL(new Blob([data], { type: 'image/jpeg' })),
+    )
+    setUrls(list)
+    return () => list.forEach((url) => URL.revokeObjectURL(url))
+  }, [trace])
+  function pick() {
+    close()
+    task(t('Replacing frame', '替换截图'), async (p, signal) => {
+      const file = new File([trace.frames[selected]], 'step.jpg', { type: 'image/jpeg' })
+      const [frame] = await images([file], p, signal)
+      if (!signal.aborted) accept(frame, selected)
+    })
+  }
+  return (
+    <Modal name={t('Nearby frames', '附近截图')} close={close} mode="picker">
+      {urls.length > 0 && (
+        <img class="traceImage" alt={t('Selected trace frame', '已选测试截图')} src={urls[selected]} />
+      )}
+      <div class="alternatives">
+        {urls.map((url, i) => (
+          <button
+            aria-label={t('Frame ', '画面 ') + (i + 1)}
+            aria-pressed={i === selected}
+            onClick={() => choose(i)}
+          >
+            <img src={url} alt="" />
+          </button>
+        ))}
+      </div>
+      <p>
+        {t(
+          'These are original, unmasked frames. Replacing the image keeps your hotspot, caption and masks. Check their positions before sharing.',
+          '这里展示的是遮挡前的原始画面。替换后会保留热点、说明和遮挡，分享前请检查位置。',
+        )}
+      </p>
+      <div class="actions">
+        <button class="secondary" onClick={close}>
+          {t('Cancel', '取消')}
+        </button>
+        <button class="primary" onClick={pick} disabled={trace.selected === selected}>
+          {t('Replace frame', '替换画面')}
         </button>
       </div>
     </Modal>

@@ -129,8 +129,8 @@ export function Home({
             </div>
             <p class="note">
               {t(
-                'Or drop a video, screenshots or a Reelstep HTML file.',
-                '也可以拖入视频、截图或 Reelstep 的 HTML 文件。',
+                'Drop a video, screenshots, trace.zip or Reelstep HTML.',
+                '可拖入视频、截图、trace.zip 或 Reelstep HTML。',
               )}
             </p>
           </section>
@@ -248,6 +248,17 @@ export function Home({
               {t(
                 'Choose a browser-playable video up to 10 minutes, or up to 60 screenshots at a time. Paste a screenshot with Ctrl/⌘ + V. The editor keeps your work in this tab until you export.',
                 '支持浏览器可播放的 10 分钟以内的视频，或最多 60 张截图。按 Ctrl/⌘ + V 即可粘贴截图。请在关闭页面之前导出保存。',
+              )}
+            </p>
+          </details>
+          <details>
+            <summary>
+              {t('Can I use an existing Playwright test?', '已有 Playwright 测试可以直接用吗？')}
+            </summary>
+            <p>
+              {t(
+                'Drop a single-page Playwright trace.zip with screenshots enabled. Reelstep pairs recorded clicks with screencast images. Check each dot and redact private details before sharing. For precise control, use the Playwright helper in the GitHub repository.',
+                '导入已开启截图的单页面 Playwright trace.zip，自动匹配点击坐标与画面。分享前请检查热点并遮挡隐私信息。需要精确控制时可使用仓库里的 Playwright 工具。',
               )}
             </p>
           </details>

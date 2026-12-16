@@ -1,7 +1,7 @@
 {
   "name": "reelstep",
   "description": "Turn a screen recording into a clickable demo you can keep in a single HTML file.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -16,7 +16,8 @@
     "quality": "node scripts/quality.mjs",
     "bridge": "node --experimental-strip-types scripts/check-bridge.mjs",
     "guide": "node examples/walkthrough.mjs",
-    "artwork": "node scripts/artwork.mjs"
+    "artwork": "node scripts/artwork.mjs",
+    "trace": "node --experimental-strip-types scripts/check-trace.mjs"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "5.3.2",
