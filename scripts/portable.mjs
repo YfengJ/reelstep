@@ -36,3 +36,11 @@ writeFileSync('dist/reelstep.html', portable)
 writeFileSync('dist/licenses.txt', notices)
 writeFileSync('dist/.nojekyll', '')
 console.log('Offline editor: ' + (Buffer.byteLength(portable) / 1024).toFixed(1) + ' KiB')
+
+// Allow only the shipped script, data fonts and local image/video blobs.
+// The srcdoc preview needs its own inline script under the inherited policy.
+const hosted = csp
+  .replace("script-src 'unsafe-inline'", "script-src 'self' 'unsafe-inline'")
+  .replace("style-src 'unsafe-inline'", "style-src 'self' 'unsafe-inline'")
+  .replace('img-src data:', "img-src 'self' data:")
+writeFileSync('dist/index.html', index.replace('<head>', '<head>\n' + hosted))

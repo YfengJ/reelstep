@@ -14,7 +14,9 @@
     "preview": "vite preview",
     "e2e": "node --experimental-strip-types scripts/smoke.mjs",
     "quality": "node scripts/quality.mjs",
-    "bridge": "node --experimental-strip-types scripts/check-bridge.mjs"
+    "bridge": "node --experimental-strip-types scripts/check-bridge.mjs",
+    "guide": "node examples/walkthrough.mjs",
+    "artwork": "node scripts/artwork.mjs"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "5.3.2",

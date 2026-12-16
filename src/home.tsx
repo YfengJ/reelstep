@@ -60,7 +60,16 @@ export function Home({
       <header class="site wrap">
         <Brand />
         <nav>
-          <a class="quiet" href="#guide">
+          <a
+            class="quiet"
+            href={
+              location.protocol === 'file:' || import.meta.env.DEV
+                ? '#guide'
+                : t('./guide.html', './guide-zh.html')
+            }
+            target={location.protocol === 'file:' || import.meta.env.DEV ? '_self' : '_blank'}
+            rel="noreferrer"
+          >
             {t('How it works', '如何使用')}
           </a>
           <button class="language" onClick={toggle}>
@@ -256,7 +265,12 @@ export function Home({
       <footer class="site wrap">
         <span>Reelstep · MIT</span>
         {location.protocol !== 'file:' && (
-          <a href="./reelstep.html" download>
+          <a
+            href={
+              import.meta.env.DEV ? repo + '/releases/latest/download/reelstep.html' : './reelstep.html'
+            }
+            download
+          >
             <I icon={Download} s={16} />
             {t('Offline editor', '离线编辑器')}
           </a>
