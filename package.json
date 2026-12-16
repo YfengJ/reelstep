@@ -10,9 +10,11 @@
     "dev": "vite",
     "check": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
-    "build": "npm run check && vite build && node scripts/portable.mjs",
+    "build": "npm run check && vite build && node scripts/portable.mjs && node scripts/bridge.mjs",
     "preview": "vite preview",
-    "e2e": "node --experimental-strip-types scripts/smoke.mjs"
+    "e2e": "node --experimental-strip-types scripts/smoke.mjs",
+    "quality": "node scripts/quality.mjs",
+    "bridge": "node --experimental-strip-types scripts/check-bridge.mjs"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "5.3.2",

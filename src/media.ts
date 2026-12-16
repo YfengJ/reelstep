@@ -254,9 +254,7 @@ export async function record(onDone: (file: File) => void, onError: () => void) 
         return
       }
       const type = recorder.mimeType.split(';')[0]
-      onDone(
-        new File(parts, [type === 'video/mp4' ? 'Recording.mp4' : 'Recording.webm'].join(''), { type }),
-      )
+      onDone(new File(parts, type === 'video/mp4' ? 'Recording.mp4' : 'Recording.webm', { type }))
     }
     const stop = () => {
       if (recorder.state !== 'inactive') recorder.stop()
